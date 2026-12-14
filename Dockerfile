@@ -17,23 +17,24 @@ COPY app/ ./app/
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
-# ------------------------------
+# ------------------------------    
 
 # 2. Final
 FROM python:3.12-slim AS final
 
-RUN useradd --create-home --uid 1000 appuser
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/*
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN install -d -o appuser -g appuser /home/appuser/.cache/huggingface/fastembed
-RUN install -d -o appuser -g appuser /home/appuser/.cache/api-tests
+RUN useradd --create-home --uid 1000 appuser \
+ && install -d -o appuser -g appuser \
+      /home/appuser/.cache/huggingface/fastembed \
+      /home/appuser/.cache/api-tests
 
 WORKDIR /app
 
 COPY --from=build --chown=appuser:appuser /app /app
-COPY --chown=appuser:appuser app/ ./app/
 COPY --chown=appuser:appuser data/ ./data/
 
 ENV PATH="/app/.venv/bin:$PATH" \
