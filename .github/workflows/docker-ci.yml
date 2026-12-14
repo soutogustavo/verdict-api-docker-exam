@@ -15,6 +15,9 @@ jobs:
       - name: Get code
         uses: actions/checkout@v4
 
+      - name: Create API key secret file
+        run: printf '%s' "${{ secrets.VERDICT_API_KEY }}" > verdict_api_key.txt
+
       - name: Build image
         run: docker build -t verdict-api:ci .
 

@@ -17,7 +17,7 @@ services:
     ports:
       - "${API_PORT:-8000}:8000"
     environment:
-      QDRANT_URL: ${QDRANT_URL}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
       HF_HUB_DISABLE_XET: "1"
     volumes:
       - hf-cache:/home/appuser/.cache/huggingface
@@ -32,7 +32,7 @@ services:
     secrets:
       - verdict_api_key
     environment:
-      API_URL: ${API_URL}
+      API_URL: http://api:8000
     volumes:
       - api-tests:/home/appuser/.cache/api-tests
     command: ["--junitxml=/home/appuser/.cache/api-tests/junit.xml"]
