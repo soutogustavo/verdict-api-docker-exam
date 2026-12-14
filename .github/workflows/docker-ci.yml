@@ -33,7 +33,7 @@ jobs:
       - name: Scan the image with Trivy
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: sillage-api:ci
+          image-ref: verdict-api:ci
           severity: HIGH,CRITICAL
           exit-code: "1"
           ignore-unfixed: true
@@ -51,6 +51,6 @@ jobs:
 
       - name: Tag and publish the image
         run: |
-          IMAGE=ghcr.io/${{ steps.ns.outputs.owner }}/sillage-api
+          IMAGE=ghcr.io/${{ steps.ns.outputs.owner }}/verdict-api
           docker tag verdict-api:ci "$IMAGE:1.0.0"
           docker push "$IMAGE:1.0.0"
