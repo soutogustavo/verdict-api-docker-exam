@@ -1,0 +1,52 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.18.2
+    volumes:
+      - qdrant-storage:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  api:
+    build: .
+    secrets:
+      - verdict_api_key
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      QDRANT_URL: ${QDRANT_URL}
+      HF_HUB_DISABLE_XET: "1"
+    volumes:
+      - hf-cache:/home/appuser/.cache/huggingface
+    depends_on:
+      qdrant:
+        condition: service_healthy
+
+  tests:
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
+    secrets:
+      - verdict_api_key
+    environment:
+      API_URL: ${API_URL}
+    volumes:
+      - api-tests:/home/appuser/.cache/api-tests
+    command: ["--junitxml=/home/appuser/.cache/api-tests/junit.xml"]
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles:
+      - test
+
+secrets:
+  verdict_api_key:
+    file: ./verdict_api_key.txt
+
+volumes:
+  qdrant-storage:
+  hf-cache:
+  api-tests:

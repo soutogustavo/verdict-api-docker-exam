@@ -16,3 +16,8 @@ secrets/*
 
 # Divers
 .DS_Store
+
+# Uncessary local assets
+scripts/gen_references.py
+data/references.json
+verdict_api_key.txt
