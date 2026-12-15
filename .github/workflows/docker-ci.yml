@@ -42,7 +42,7 @@ jobs:
         id: ns
         run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
 
-      - name: S'authentifier aupres de GHCR
+      - name: Authenticate with GHCR
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
